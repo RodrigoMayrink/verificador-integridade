@@ -1,7 +1,7 @@
 import hashlib
 import json
 from pathlib import Path
-
+from datetime import datetime
 def calcular_hash(arquivo):
     with open(arquivo, "rb") as f:
         conteudo = f.read()
@@ -10,10 +10,11 @@ pasta = Path ("arquivos")
 registro = Path("registro.json")
 
 atual = {}
-for item in pasta.iterdir():
+for item in pasta.rglob("*"):
     if item.is_file():
-        atual[item.name] = calcular_hash(item)
-
+        nome = item.relative_to(pasta).as_posix()
+        atual[nome] = calcular_hash(item)
+print("Verificação em", datetime.now().strftime("%d/%m/%Y %H:%M:%S"))
 if not registro.exists():
     registro.write_text(json.dumps(atual, indent=2))
     print("Registro criado")
